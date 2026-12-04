@@ -3,4 +3,5 @@
     <string name="app_name">Nijatva Unisearch</string>
     <string name="widget_name">Nijatva Unisearch Bar</string>
     <string name="search_hint">Search apps, contacts, web, files…</string>
+    <string name="widget_description">Search the device from your home screen</string>
 </resources>

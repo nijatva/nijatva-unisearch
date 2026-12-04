@@ -371,8 +371,6 @@ fun EngineMonogramBadge(
  * The reference app shows Google, YouTube and Maps as themselves; a letter is only a
  * fallback for engines that have no app on the device.
  */
-@Composable
-
 /** A row's leading badge: the app's real icon when it is installed, otherwise a monogram. */
 @Composable
 fun AppBadge(
@@ -402,6 +400,7 @@ fun AppBadge(
     }
 }
 
+@Composable
 fun EngineIcon(
     engine: SearchEngineOption,
     sizeDp: Int = 34,

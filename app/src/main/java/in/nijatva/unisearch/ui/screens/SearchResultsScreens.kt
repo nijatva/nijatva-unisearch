@@ -336,6 +336,7 @@ fun AppsSettingsScreen(
 
     if (showIconPackSheet) {
         IconPackPickerSheet(
+            current = state.iconPack,
             onSelect = {
                 viewModel.setPreference(UnisearchPreferencesRepository.Keys.ICON_PACK, it)
                 showIconPackSheet = false
