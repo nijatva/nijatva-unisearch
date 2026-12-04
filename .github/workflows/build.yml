@@ -13,7 +13,7 @@ jobs:
   build:
     name: build debug apk
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -23,7 +23,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # No wrapper is committed, so Gradle comes from the action rather than ./gradlew.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:

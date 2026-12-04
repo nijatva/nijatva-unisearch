@@ -1,79 +1,17 @@
-# Nijatva UniSearch
+# Nijatva Unisearch (Android Kotlin + Jetpack Compose)
 
-`in.nijatva.unisearch` — one field over the apps, shortcuts, contacts, files, calendar and
-settings screens on the device, plus the two things a search box can answer without leaving
-it: arithmetic and unit conversion.
+Offline-first, zero-GMS universal Android search and settings suite built in Kotlin with Material 3 AMOLED Dark UI (`#000000` background, `#12131D` rounded cards).
 
-No Compose, no AppCompat, no analytics, no network at runtime. The screens are built in code
-and the only UI dependency is RecyclerView.
+## Included Screens & Modules
+- **Universal Search Home** (`UniversalSearchHomeScreen`): Live app search (with fuzzy matching), inline math calculator, compact quick-search bar (Qmamu, Aekant, YouTube, Mappls, Indus Appstore, Sarvam AI).
+- **App Settings** (`AppSettingsScreen`): Search Overlay toggle, Digital Assistant intent, Appearance, Search Results, Search Engine, Widget Options, Launch & Integration, and Nijatva Unisearch v2.4 credits card.
+- **Appearance** (`AppearanceScreen`): Theme switcher, Seasonal Theme bottom sheet, Icon Pack picker sheet, Blur & Transparency sliders, Bottom searchbar/results toggles.
+- **Search Engine & Quick Search Apps** (`SearchEngineScreen`, `QuickSearchAppsScreen`): Primary search engine picker sheet, custom search URL (`%s`), visibility toggles, and reordering.
+- **Widget Options & Home Widget** (`WidgetOptionsScreen`, `UnisearchWidgetProvider`): Live interactive widget preview, 5 theme presets, transparency slider, New Design toggle, and native `requestPinAppWidget` support.
+- **Search Results Sub-screens** (`AppsSettingsScreen`, `ExcludedAppsScreen`, `WebSearchScreen`, `ContactSearchScreen`, `FileSearchScreen`): Installed apps scanner (`PackageManager`), excluded apps eye toggle, web history manager, and default app pickers for contacts and files.
 
-## Why a separate app
-
-Three things a launcher can never do, and this app can:
-
-- **Be the digital assistant.** It declares `ACTION_ASSIST`, so the system offers it in the
-  assistant slot and it opens from anywhere with the assistant gesture.
-- **Open over another app** (the overlay pill, behind the system's own permission).
-- **Stay out of the launcher's permission budget.** Contacts, files and calendar live here,
-  behind their own switches, not in the app that draws the home screen.
-
-## Structure
-
-```
-app/src/main/java/in/nijatva/unisearch/
-├── App.kt                      the container: prefs, permissions, repositories
-├── SearchWidget.kt             AppWidgetProvider
-├── constants/                  Constants, ThemeConstants
-├── manager/                    PreferenceManager, PermissionManager
-├── database/
-│   ├── app/                    App, AppDao, AppDatabase, AppRepository
-│   └── search/                 Search, SearchDao, SearchDatabase, SearchRepository
-├── helper/
-│   ├── TaskRunner.kt           two threads, a main-looper callback
-│   └── sync/                   AppsTask, ShortcutsTask, ContactsTask, FilesTask, CalendarTask
-├── utils/
-│   ├── SearchUtils.kt          the ranking
-│   ├── LaunchUtils.kt          every way a result opens
-│   ├── Dialogs.kt
-│   └── inline/                 CalculatorUtils, CalculateUnitUtils
-├── views/                      SearchBarView, SettingsView, AppView — custom ViewGroups
-├── activities/
-│   ├── HomeActivity.kt         the search screen
-│   ├── SettingsActivity.kt     the settings root
-│   ├── adapter/search/         SearchAdapter, SearchViewHolder
-│   ├── adapter/app/            AppAdapter, AppViewHolder
-│   └── settings/               Appearance, SearchSources, LaunchIntegration
-│       ├── search/             ManageSearchActivity
-│       └── bottomsheet/        SeasonsSheetDialog, IconPackSheetDialog, SearchSheetDialog
-└── service/TileService.kt      Quick Settings tile
-```
-
-The rule the tree follows: **a feature owns a folder at every layer.** Its screen lives in
-`activities/`, its storage in `database/`, its indexer in `helper/sync/`, and anything it
-shares goes to `utils/`. Nothing reaches across a folder it does not own.
-
-## Permissions
-
-`READ_CONTACTS`, `READ_CALENDAR`, `READ_MEDIA_IMAGES`, `READ_MEDIA_AUDIO`, and the system
-overlay permission for the floating pill. Each is asked at the moment its feature is switched
-on, never at launch, and a refusal turns the switch back off instead of leaving a lie.
-
-Package visibility comes from `<queries>` intents, not `QUERY_ALL_PACKAGES`.
-
-## Build
-
-```
-gradle :app:assembleDebug
-```
-
-No Gradle wrapper is committed, so either run `gradle wrapper` once or use the CI workflow,
-which installs Gradle 8.9 itself.
-
-## Known gaps
-
-- **Room is not used.** Storage is `SQLiteOpenHelper` with the same Entity/Dao/Database/
-  Repository shape, so it can be swapped for Room without touching a screen.
-- **Icon packs** are listed but not applied: reading another app's drawables needs a pack
-  engine (`appfilter.xml` parsing plus a drawable cache) that is not written yet.
-- **Search overlay** asks for the system permission; on devices where the suite policy bans
-  it, delete the one switch that starts it and nothing else changes.
+## How to Build in Android Studio
+1. Extract `Nijatva-Unisearch-Android.zip`.
+2. Open the extracted `NijatvaUnisearch` folder in **Android Studio (Ladybug / Meerkat or newer)**.
+3. Let Gradle sync with JDK 17 (`compileSdk = 35`, `minSdk = 26`).
+4. Run on emulator or physical device.
