@@ -16,11 +16,7 @@ class UnisearchWidgetProvider : AppWidgetProvider() {
         fun push(context: Context, widgetId: Int) {
             if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
             val manager = AppWidgetManager.getInstance(context)
-            val provider = android.content.ComponentName(
-                context, UnisearchWidgetProvider::class.java
-            )
             UnisearchWidgetProvider().onUpdate(context, manager, intArrayOf(widgetId))
-            manager.requestWidgetUpdate(provider, intArrayOf(widgetId))
         }
     }
 

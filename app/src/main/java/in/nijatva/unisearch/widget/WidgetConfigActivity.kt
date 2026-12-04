@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -135,7 +136,7 @@ class WidgetConfigActivity : ComponentActivity() {
                                 },
                             )
                             else -> ShortcutPage(
-                                selected = shortcut,
+                                selected = state.widgetNewDesignShortcut,
                                 onPick = {
                                     viewModel.setPreference(
                                         UnisearchPreferencesRepository.Keys.WIDGET_SHORTCUT, it
@@ -340,11 +341,11 @@ private fun ThemeBadge(name: String, selected: Boolean, onClick: () -> Unit) {
                 .clip(RoundedCornerShape(16.dp))
                 .background(
                     when (name) {
-                        "Light" -> Color.White
+                        "Light" -> SolidColor(Color.White)
                         "Custom" -> Brush.linearGradient(
                             listOf(Color(0xFF7C4DFF), Color(0xFFE91E63), Color(0xFFFF9800))
                         )
-                        else -> Color(0xFF171A22)
+                        else -> SolidColor(Color(0xFF171A22))
                     }
                 )
                 .then(
