@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = Routes.APP_SETTINGS,
+                    startDestination = Routes.SEARCH_HOME,
                     enterTransition = { slideInHorizontally { it } },
                     exitTransition = { slideOutHorizontally { -it / 3 } },
                     popEnterTransition = { slideInHorizontally { -it / 3 } },
