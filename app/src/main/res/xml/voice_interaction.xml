@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No microphone: this session opens the search field, it does not listen. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="in.nijatva.unisearch.assist.UniSearchSessionService"
+    android:recognitionService="in.nijatva.unisearch.assist.UniSearchVoiceService"
+    android:supportsAssist="true" />
