@@ -15,3 +15,13 @@ Offline-first, zero-GMS universal Android search and settings suite built in Kot
 2. Open the extracted `NijatvaUnisearch` folder in **Android Studio (Ladybug / Meerkat or newer)**.
 3. Let Gradle sync with JDK 17 (`compileSdk = 35`, `minSdk = 26`).
 4. Run on emulator or physical device.
+
+## Licence
+
+Nijatva is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of
+the License, or (at your option) any later version.
+
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+[LICENSE](LICENSE) file for the full text.
