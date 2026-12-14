@@ -112,6 +112,11 @@ fun defaultSearchEngines(): List<SearchEngineOption> = listOf(
     SearchEngineOption("indus", "Indus Appstore", null, "https://www.indusappstore.com/search?q=%s", "I", 0xFF3949AB, isVisibleInQuickSearch = true, packageName = "com.indus.appstore"),
     SearchEngineOption("sarvam", "Sarvam AI", null, "https://www.sarvam.ai/?q=%s", "S", 0xFF6A1B9A, isVisibleInQuickSearch = true),
     SearchEngineOption("google", "Google", null, "https://www.google.com/search?q=%s", "G", 0xFFFFFFFF, 0xFF1A73E8, isVisibleInQuickSearch = false, packageName = "com.google.android.googlequicksearchbox"),
+    SearchEngineOption("playstore", "Play Store", null, "https://play.google.com/store/search?q=%s&c=apps", "P", 0xFF34A853, isVisibleInQuickSearch = true, packageName = "com.android.vending"),
+    SearchEngineOption("gemini", "Gemini", null, "https://gemini.google.com/app", "✦", 0xFF1A73E8, isVisibleInQuickSearch = true, packageName = "com.google.android.apps.bard"),
+    SearchEngineOption("chatgpt", "ChatGPT", null, "https://chatgpt.com/?q=%s", "◎", 0xFF10A37F, isVisibleInQuickSearch = true, packageName = "com.openai.chatgpt"),
+    // No web search of its own: the query is handed to the browser app itself.
+    SearchEngineOption("jiosphere", "JioSphere", null, "", "J", 0xFF0F3CC9, isVisibleInQuickSearch = true, packageName = "com.jio.web"),
     SearchEngineOption("ulaa", "Ulaa", "Custom search engine supported", "https://search.zoho.com/search?q=%s", "U", 0xFF00897B, isVisibleInQuickSearch = false, packageName = "com.zoho.ulaa"),
     SearchEngineOption("firefox", "Firefox", "Custom search engine supported", "https://duckduckgo.com/?q=%s", "F", 0xFFE65100, isVisibleInQuickSearch = false, packageName = "org.mozilla.firefox"),
     SearchEngineOption("brave", "Brave", "Custom search engine supported", "https://search.brave.com/search?q=%s", "B", 0xFFD84315, isVisibleInQuickSearch = false, packageName = "com.brave.browser"),
