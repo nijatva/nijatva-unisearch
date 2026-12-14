@@ -12,6 +12,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import `in`.nijatva.unisearch.data.InstalledAppUiModel
 import `in`.nijatva.unisearch.data.SearchMatchItem
+import `in`.nijatva.unisearch.data.ShortcutAppUiModel
 import `in`.nijatva.unisearch.data.UnisearchPreferencesRepository
 import `in`.nijatva.unisearch.data.UnisearchUiState
 import `in`.nijatva.unisearch.data.defaultSearchEngines
@@ -89,7 +90,10 @@ class UnisearchViewModel(application: Application) : AndroidViewModel(applicatio
                         fileSearchEnabled = prefs[UnisearchPreferencesRepository.Keys.FILE_SEARCH] ?: current.fileSearchEnabled,
                         maxFilesInSearch = prefs[UnisearchPreferencesRepository.Keys.MAX_FILES] ?: current.maxFilesInSearch,
                         mediaThumbnailsEnabled = prefs[UnisearchPreferencesRepository.Keys.MEDIA_THUMBNAILS] ?: current.mediaThumbnailsEnabled,
-                        includeHiddenFiles = prefs[UnisearchPreferencesRepository.Keys.HIDDEN_FILES] ?: current.includeHiddenFiles
+                        includeHiddenFiles = prefs[UnisearchPreferencesRepository.Keys.HIDDEN_FILES] ?: current.includeHiddenFiles,
+                        shortcutsEnabled = prefs[UnisearchPreferencesRepository.Keys.SHORTCUTS] ?: current.shortcutsEnabled,
+                        includeRecentShortcuts = prefs[UnisearchPreferencesRepository.Keys.RECENT_SHORTCUTS] ?: current.includeRecentShortcuts,
+                        maxShortcutsSuggestions = prefs[UnisearchPreferencesRepository.Keys.MAX_SHORTCUTS] ?: current.maxShortcutsSuggestions
                     )
                 }
             }
@@ -130,6 +134,37 @@ class UnisearchViewModel(application: Application) : AndroidViewModel(applicatio
             }
 
             _uiState.update { it.copy(installedApps = mapped) }
+
+            // Shortcut counts are per installed app, so they are read after the list is known.
+            refreshShortcuts()
+        }
+    }
+
+    /**
+     * Reads every launcher app's shortcut count. Only counts are kept here: the shortcuts
+     * themselves are fetched when a query needs them, so this stays one cheap pass.
+     */
+    fun refreshShortcuts() {
+        _uiState.update { it.copy(shortcutsRefreshing = true) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val context = getApplication<Application>()
+            val state = _uiState.value
+            val labels = state.installedApps.associate { it.packageName to it.label }
+            val packages = state.installedApps
+                .map { it.packageName }
+                .filterNot { state.excludedPackages.contains(it) }
+
+            val apps = DeviceSearchEngine.shortcutCounts(context, packages)
+                .map { (pkg, count) ->
+                    ShortcutAppUiModel(
+                        packageName = pkg,
+                        label = labels[pkg] ?: pkg,
+                        shortcutCount = count,
+                    )
+                }
+                .sortedBy { it.label.lowercase() }
+
+            _uiState.update { it.copy(shortcutApps = apps, shortcutsRefreshing = false) }
         }
     }
 
@@ -260,13 +295,13 @@ class UnisearchViewModel(application: Application) : AndroidViewModel(applicatio
 
             // Shortcuts belong to the apps that matched, so they cost one query per match
             // rather than one per installed app.
-            if (state.appSuggestionsEnabled) {
+            if (state.shortcutsEnabled) {
                 results.addAll(
                     DeviceSearchEngine.searchShortcuts(
                         context = getApplication<Application>(),
                         query = q,
                         candidatePackages = matchingApps.map { it.packageName },
-                        limit = 4,
+                        limit = state.maxShortcutsSuggestions.toInt().coerceAtLeast(1),
                     ),
                 )
             }

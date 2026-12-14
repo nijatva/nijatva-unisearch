@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,7 +54,7 @@ private data class Step(
 
 private val STEPS = listOf(
     Step("Apps & Shortcuts", "Searches your installed apps and their shortcuts", Icons.Outlined.Widgets),
-    Step("Contacts", "Requires Contact permission for search…", Icons.Outlined.People),
+    Step("Contacts & People", "Requires Contact permission for search…", Icons.Outlined.People),
     Step("Files & Folders", "Requires Storage permission for search…", Icons.Outlined.Folder),
 )
 
@@ -166,15 +167,36 @@ private fun StepPage(
         Text(
             text = step.title,
             color = TextPrimaryLight,
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 28.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = step.caption,
             color = TextSecondaryMuted,
-            fontSize = 13.5.sp
+            fontSize = 13.5.sp,
+            modifier = Modifier.fillMaxWidth()
         )
+
+        Spacer(modifier = Modifier.height(22.dp))
+
+        // Progress through the three permission steps.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .background(TextPrimaryLight.copy(alpha = 0.20f), RoundedCornerShape(2.dp))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(index.toFloat() / STEPS.size)
+                    .height(4.dp)
+                    .background(TextPrimaryLight, RoundedCornerShape(2.dp))
+            )
+        }
 
         Spacer(modifier = Modifier.height(40.dp))
 

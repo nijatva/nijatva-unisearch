@@ -61,6 +61,9 @@ class UnisearchPreferencesRepository(private val context: Context) {
         val MAX_FILES = floatPreferencesKey("max_files")
         val MEDIA_THUMBNAILS = booleanPreferencesKey("media_thumbnails")
         val HIDDEN_FILES = booleanPreferencesKey("hidden_files")
+        val SHORTCUTS = booleanPreferencesKey("shortcuts")
+        val RECENT_SHORTCUTS = booleanPreferencesKey("recent_shortcuts")
+        val MAX_SHORTCUTS = floatPreferencesKey("max_shortcuts")
     }
 
     val preferencesFlow: Flow<Preferences> = context.dataStore.data

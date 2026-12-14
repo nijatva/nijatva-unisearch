@@ -156,6 +156,16 @@ fun UniversalSearchHomeScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            // Wordmark: the app's name, and only here on the home screen.
+            Text(
+                text = "Nijatva Search",
+                color = TextPrimaryLight,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.3.sp,
+                modifier = Modifier.padding(start = 20.dp, top = 14.dp)
+            )
+
             // ---------------------------------------------------------- search bar
             Row(
                 modifier = Modifier
@@ -313,10 +323,18 @@ fun UniversalSearchHomeScreen(
                                 .size(38.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable {
-                                    val text = query.ifBlank { "" }
+                                    val text = query.trim()
                                     if (text.isBlank()) {
                                         focusRequester.requestFocus()
                                         keyboard?.show()
+                                    } else if (engine.searchUrlTemplate.isBlank()) {
+                                        // An app-only engine (a browser, for instance) gets the app
+                                        // opened rather than a URL it does not have.
+                                        val launch = engine.packageName
+                                            ?.let { context.packageManager.getLaunchIntentForPackage(it) }
+                                        if (launch != null) {
+                                            runCatching { context.startActivity(launch) }
+                                        }
                                     } else {
                                         val url = engine.searchUrlTemplate
                                             .replace("%s", Uri.encode(text))
@@ -522,7 +540,8 @@ fun AppSettingsScreen(
     onNavigateToSearchResults: () -> Unit,
     onNavigateToSearchEngine: () -> Unit,
     onNavigateToWidgetOptions: () -> Unit,
-    onNavigateToLaunchIntegration: () -> Unit
+    onNavigateToLaunchIntegration: () -> Unit,
+    onNavigateToFeedback: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -624,10 +643,8 @@ fun AppSettingsScreen(
                     SettingsNavRow(
                         icon = Icons.Outlined.ChatBubbleOutline,
                         title = "Feedback & Development",
-                        subtitle = "Bug reports & suggestions",
-                        onClick = {
-                            Toast.makeText(context, "Nijatva.dev@zohomail.in", Toast.LENGTH_SHORT).show()
-                        }
+                        subtitle = "Rate, share, report a bug",
+                        onClick = onNavigateToFeedback
                     )
                 }
             }

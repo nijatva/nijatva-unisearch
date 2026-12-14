@@ -4,6 +4,11 @@ import android.os.Bundle
 import `in`.nijatva.unisearch.data.UnisearchPreferencesRepository
 import `in`.nijatva.unisearch.ui.screens.SetupScreen
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.collectAsState
@@ -23,12 +28,15 @@ import `in`.nijatva.unisearch.ui.screens.AppearanceScreen
 import `in`.nijatva.unisearch.ui.screens.AppsSettingsScreen
 import `in`.nijatva.unisearch.ui.screens.ContactSearchScreen
 import `in`.nijatva.unisearch.ui.screens.ExcludedAppsScreen
+import `in`.nijatva.unisearch.ui.screens.FeedbackScreen
 import `in`.nijatva.unisearch.ui.screens.FileSearchScreen
 import `in`.nijatva.unisearch.ui.screens.LaunchIntegrationScreen
 import `in`.nijatva.unisearch.ui.screens.QuickSearchAppsScreen
 import `in`.nijatva.unisearch.ui.screens.SearchEngineScreen
 import `in`.nijatva.unisearch.ui.screens.SearchHistoryScreen
 import `in`.nijatva.unisearch.ui.screens.SearchResultsScreen
+import `in`.nijatva.unisearch.ui.screens.AppShortcutsScreen
+import `in`.nijatva.unisearch.ui.screens.ShortcutsScreen
 import `in`.nijatva.unisearch.ui.screens.UniversalSearchHomeScreen
 import `in`.nijatva.unisearch.ui.screens.WebSearchScreen
 import `in`.nijatva.unisearch.ui.screens.WidgetOptionsScreen
@@ -50,6 +58,9 @@ object Routes {
     const val CONTACT_SEARCH = "contact_search"
     const val FILE_SEARCH = "file_search"
     const val SEARCH_HISTORY = "search_history"
+    const val FEEDBACK = "feedback"
+    const val SHORTCUTS = "shortcuts"
+    const val APP_SHORTCUTS = "app_shortcuts"
 }
 
 class MainActivity : ComponentActivity() {
@@ -86,13 +97,29 @@ class MainActivity : ComponentActivity() {
                             )
                         },
                         onRequestFiles = {
-                            permissionLauncher.launch(
+                            // Android 11+ needs All files access for a real file search; the
+                            // media permissions alone only cover the photo and audio libraries.
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                                !Environment.isExternalStorageManager()
+                            ) {
+                                runCatching {
+                                    startActivity(
+                                        Intent(
+                                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                            Uri.parse("package:$packageName")
+                                        )
+                                    )
+                                }
+                            }
+                            val media = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 arrayOf(
                                     Manifest.permission.READ_MEDIA_IMAGES,
                                     Manifest.permission.READ_MEDIA_AUDIO,
-                                    Manifest.permission.READ_CALENDAR,
                                 )
-                            )
+                            } else {
+                                arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                            }
+                            permissionLauncher.launch(media + Manifest.permission.READ_CALENDAR)
                         }
                     )
                 } else {
@@ -124,7 +151,8 @@ class MainActivity : ComponentActivity() {
                             onNavigateToSearchResults = { navController.navigate(Routes.SEARCH_RESULTS) },
                             onNavigateToSearchEngine = { navController.navigate(Routes.SEARCH_ENGINE) },
                             onNavigateToWidgetOptions = { navController.navigate(Routes.WIDGET_OPTIONS) },
-                            onNavigateToLaunchIntegration = { navController.navigate(Routes.LAUNCH_INTEGRATION) }
+                            onNavigateToLaunchIntegration = { navController.navigate(Routes.LAUNCH_INTEGRATION) },
+                            onNavigateToFeedback = { navController.navigate(Routes.FEEDBACK) }
                         )
                     }
                     composable(Routes.APPEARANCE) {
@@ -141,7 +169,8 @@ class MainActivity : ComponentActivity() {
                             onNavigateToApps = { navController.navigate(Routes.APPS_SETTINGS) },
                             onNavigateToWebSearch = { navController.navigate(Routes.WEB_SEARCH) },
                             onNavigateToContacts = { navController.navigate(Routes.CONTACT_SEARCH) },
-                            onNavigateToFiles = { navController.navigate(Routes.FILE_SEARCH) }
+                            onNavigateToFiles = { navController.navigate(Routes.FILE_SEARCH) },
+                            onNavigateToShortcuts = { navController.navigate(Routes.SHORTCUTS) }
                         )
                     }
                     composable(Routes.SEARCH_ENGINE) {
@@ -203,6 +232,24 @@ class MainActivity : ComponentActivity() {
                     }
                     composable(Routes.SEARCH_HISTORY) {
                         SearchHistoryScreen(
+                            viewModel = viewModel,
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable(Routes.FEEDBACK) {
+                        FeedbackScreen(
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable(Routes.SHORTCUTS) {
+                        ShortcutsScreen(
+                            viewModel = viewModel,
+                            onBack = { navController.popBackStack() },
+                            onNavigateToAppShortcuts = { navController.navigate(Routes.APP_SHORTCUTS) }
+                        )
+                    }
+                    composable(Routes.APP_SHORTCUTS) {
+                        AppShortcutsScreen(
                             viewModel = viewModel,
                             onBack = { navController.popBackStack() }
                         )

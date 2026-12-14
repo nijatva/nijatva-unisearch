@@ -172,6 +172,33 @@ object DeviceSearchEngine {
     // ------------------------------------------------------------------ shortcuts
 
     /**
+     * How many shortcuts each of these apps publishes. Per package, because a shortcut
+     * query without a package is only allowed for the default launcher.
+     */
+    fun shortcutCounts(context: Context, packages: List<String>): List<Pair<String, Int>> {
+        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+            ?: return emptyList()
+
+        val counts = ArrayList<Pair<String, Int>>()
+        for (packageName in packages) {
+            val shortcutQuery = LauncherApps.ShortcutQuery()
+                .setPackage(packageName)
+                .setQueryFlags(
+                    LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
+                        LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
+                        LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED,
+                )
+            val shortcuts = try {
+                launcherApps.getShortcuts(shortcutQuery, Process.myUserHandle())
+            } catch (blocked: Exception) {
+                null
+            } ?: continue
+            if (shortcuts.isNotEmpty()) counts.add(packageName to shortcuts.size)
+        }
+        return counts
+    }
+
+    /**
      * Shortcuts of the apps that already matched, so a query for "note" finds "New note"
      * inside the notes app without asking every installed app for its shortcuts.
      */

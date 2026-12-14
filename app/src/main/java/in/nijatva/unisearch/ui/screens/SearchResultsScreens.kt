@@ -90,7 +90,8 @@ fun SearchResultsScreen(
     onNavigateToApps: () -> Unit,
     onNavigateToWebSearch: () -> Unit,
     onNavigateToContacts: () -> Unit,
-    onNavigateToFiles: () -> Unit
+    onNavigateToFiles: () -> Unit,
+    onNavigateToShortcuts: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -125,9 +126,7 @@ fun SearchResultsScreen(
                     icon = Icons.Outlined.KeyboardCommandKey,
                     title = "Shortcuts",
                     subtitle = "Manage shortcuts, suggestions",
-                    onClick = {
-                        Toast.makeText(context, "App shortcuts indexing active", Toast.LENGTH_SHORT).show()
-                    }
+                    onClick = onNavigateToShortcuts
                 )
                 CardItemDivider()
                 SettingsNavRow(
@@ -154,7 +153,7 @@ fun SearchResultsScreen(
                 SettingsSwitchRow(
                     icon = Icons.Outlined.CalendarToday,
                     title = "Calendar Events",
-                    subtitle = "Requires calendar permission",
+                    subtitle = "Upcoming events from calendar",
                     checked = state.calendarEventsEnabled,
                     onCheckedChange = { enable ->
                         if (enable) {
