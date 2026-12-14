@@ -3,6 +3,7 @@ package `in`.nijatva.unisearch.viewmodel
 import android.app.Application
 import `in`.nijatva.unisearch.engine.DeviceSearchEngine
 import `in`.nijatva.unisearch.helper.AppIconLoader
+import `in`.nijatva.unisearch.helper.EngineScanner
 import `in`.nijatva.unisearch.engine.InlineInstantEngine
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -135,8 +136,23 @@ class UnisearchViewModel(application: Application) : AndroidViewModel(applicatio
 
             _uiState.update { it.copy(installedApps = mapped) }
 
+            // Anything installed since last run (a new browser, a search app) joins the
+            // quick search list here, so nobody has to edit a hardcoded list.
+            mergeInstalledEngines()
+
             // Shortcut counts are per installed app, so they are read after the list is known.
             refreshShortcuts()
+        }
+    }
+
+    /** Adds every browser or search app found on the device to quick search, once each. */
+    private fun mergeInstalledEngines() {
+        val detected = EngineScanner.detect(getApplication())
+        if (detected.isEmpty()) return
+        _uiState.update { state ->
+            val known = state.quickSearchApps.mapNotNull { it.packageName }.toHashSet()
+            val additions = detected.filter { it.packageName !in known }
+            if (additions.isEmpty()) state else state.copy(quickSearchApps = state.quickSearchApps + additions)
         }
     }
 
