@@ -60,9 +60,14 @@ object Routes {
     const val SEARCH_HISTORY = "search_history"
     const val FEEDBACK = "feedback"
 <<<<<<< ours
+<<<<<<< ours
     const val SHORTCUTS = "shortcuts"
     const val APP_SHORTCUTS = "app_shortcuts"
 =======
+>>>>>>> theirs
+=======
+    const val SHORTCUTS = "shortcuts"
+    const val APP_SHORTCUTS = "app_shortcuts"
 >>>>>>> theirs
 }
 
@@ -245,6 +250,9 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 <<<<<<< ours
+<<<<<<< ours
+=======
+>>>>>>> theirs
                     composable(Routes.SHORTCUTS) {
                         ShortcutsScreen(
                             viewModel = viewModel,
@@ -258,6 +266,9 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() }
                         )
                     }
+<<<<<<< ours
+=======
+>>>>>>> theirs
 =======
 >>>>>>> theirs
                 }
